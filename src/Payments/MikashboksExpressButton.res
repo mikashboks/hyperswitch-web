@@ -15,9 +15,11 @@ let make = (~walletOptions) => {
   let {themeObj} = Jotai.useAtomValue(configAtom)
   let (clicked, setClicked) = React.useState(_ => false)
   let (statusError, setStatusError) = React.useState(_ => "")
+  let (showWhatIsMkb, setShowWhatIsMkb) = React.useState(_ => false)
   let sdkHandleIsThere = Jotai.useAtomValue(isPaymentButtonHandlerProvidedAtom)
   let {publishableKey, parentURL, iframeId} = Jotai.useAtomValue(keys)
   let options = Jotai.useAtomValue(optionAtom)
+  let merchantName = options.business.name->String.trim
   let setAreOneClickWalletsRendered = Jotai.useSetAtom(areOneClickWalletsRendered)
   let setIsShowOrPayUsing = Jotai.useSetAtom(isShowOrPayUsing)
   let updateSession = Jotai.useAtomValue(updateSession)
@@ -214,6 +216,63 @@ let make = (~walletOptions) => {
 
   PaymentMessageHooks.useSubmitPaymentData(submitCallback)
 
+  let merchantPhrase = merchantName !== "" ? `paying ${merchantName}` : "this payment"
+  let whatIsMkbHelper =
+    <div className="w-full flex flex-col gap-1.5" style={fontSize: "12px", lineHeight: "1.45"}>
+      <div
+        style={
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "4px",
+          opacity: "0.85",
+        }>
+        <span> {React.string("New to MiKashBoks? Open free in 1 min on WhatsApp.")} </span>
+        <button
+          type_="button"
+          ariaExpanded=showWhatIsMkb
+          onClick={_ => setShowWhatIsMkb(prev => !prev)}
+          style={
+            background: "transparent",
+            border: "none",
+            padding: "2px 0",
+            fontSize: "12px",
+            fontWeight: "600",
+            textDecoration: "underline",
+            color: themeObj.colorPrimary !== "" ? themeObj.colorPrimary : "#0B3B2E",
+            cursor: "pointer",
+          }>
+          {React.string("What is MiKashBoks?")}
+        </button>
+      </div>
+      <RenderIf condition={showWhatIsMkb}>
+        <div
+          className="w-full flex flex-col gap-1.5 p-3 rounded-lg"
+          style={
+            backgroundColor: "rgba(16, 185, 129, 0.06)",
+            border: "1px solid rgba(16, 185, 129, 0.22)",
+            fontSize: "12px",
+            lineHeight: "1.45",
+          }>
+          <div style={fontWeight: "600"}>
+            {React.string(
+              "MiKashBoks is Sierra Leone's Bank-of-SL-licensed savings and payments account.",
+            )}
+          </div>
+          <div style={opacity: "0.9"}>
+            {React.string(
+              `Continue with MiKashBoks to open the app or WhatsApp — new users open a free account in 1 min, move money from Orange Money or AfriMoney, and finish ${merchantPhrase}. Your order is carried over safely so Miki confirms the exact merchant and total.`,
+            )}
+          </div>
+          <div style={opacity: "0.85"}>
+            {React.string(
+              "Keep extra savings in MiKashBoks and move them to Interest+ anytime to earn up to 6% a year.",
+            )}
+          </div>
+        </div>
+      </RenderIf>
+    </div>
+
   if isWallet {
     <div className="w-full flex flex-col gap-1.5">
       <button
@@ -268,6 +327,7 @@ let make = (~walletOptions) => {
           </>
         }}
       </button>
+      {whatIsMkbHelper}
       <RenderIf condition={statusError !== ""}>
         <div role="alert" style={fontSize: "12px", color: themeObj.colorDanger}>
           {React.string(statusError)}
@@ -283,7 +343,7 @@ let make = (~walletOptions) => {
           border: "1px solid rgba(16, 185, 129, 0.25)",
         }>
         <div style={fontSize: "13px", fontWeight: "600"}>
-          {React.string("Approve in MiKashBoks")}
+          {React.string("Continues in MiKashBoks (App or WhatsApp)")}
         </div>
         <div style={fontSize: "12px", opacity: "0.85"}>
           {React.string(
@@ -291,6 +351,7 @@ let make = (~walletOptions) => {
           )}
         </div>
       </div>
+      {whatIsMkbHelper}
       <RenderIf condition={statusError !== ""}>
         <div role="alert" style={fontSize: "12px", color: themeObj.colorDanger}>
           {React.string(statusError)}

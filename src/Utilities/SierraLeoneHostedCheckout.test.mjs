@@ -184,6 +184,11 @@ test('ReScript hosted checkout components keep ReScript 12, MKB-CLUI, and contra
   assert.match(mikashboks, /~intentCallback=handleIntentResult/);
   assert.match(mikashboks, /isMikashboks:\s*false/);
   assert.doesNotMatch(mikashboks, /Approve in your MiKashBoks app/);
+  assert.match(mikashboks, /New to MiKashBoks\? Open free in 1 min on WhatsApp\./);
+  assert.match(mikashboks, /What is MiKashBoks\?/);
+  assert.match(mikashboks, /Continues in MiKashBoks \(App or WhatsApp\)/);
+  assert.match(mikashboks, /showWhatIsMkb, setShowWhatIsMkb\) = React\.useState\(_ => false\)/);
+  assert.doesNotMatch(mikashboks, /wa\.me|askmiki/);
 
   const surchargeUtils = readSrc('Components/SurchargeUtils.res');
   assert.match(surchargeUtils, /"mikashboks"/);
